@@ -282,9 +282,13 @@ function reopen() {
 function keep() { const g = (id) => { const e = document.getElementById(id); return e ? e.value : undefined; }; if (g('addr') !== undefined) st.addr = g('addr'); if (g('phone') !== undefined) st.phone = g('phone'); if (g('time') !== undefined) st.time = g('time'); if (g('comment') !== undefined) st.comment = g('comment'); if (g('promo') !== undefined) st.promo = g('promo').toUpperCase(); if (g('bkc') !== undefined) st.bk.comment = g('bkc'); save(); }
 const fail = (m) => { $('#err').textContent = m; try { if (inTg) tg.HapticFeedback.notificationOccurred('error'); } catch (e) {} };
 const phoneOk = () => !!phoneNorm(st.phone);
+const canSend = () => !(tg && tg.initDataUnsafe && tg.initDataUnsafe.query_id);
+function sentScreen(order) { $('#sheet').innerHTML = `<div class="grab"></div><div style="padding:36px 22px 44px;text-align:center"><div style="font-size:52px">✨</div><h2 class="sh" style="margin:12px 0 8px">${order ? 'Заказ отправлен' : 'Заявка отправлена'}</h2><div class="note">${order ? 'Подтверждение с номером заказа придёт в чат с ботом. Администратор уже видит ваш заказ.' : 'Администратор подтвердит бронь в чате с ботом.'}</div></div>`; tg.MainButton.hide(); }
+function wrongLaunch() { $('#sheet').innerHTML = '<div class="grab"></div><div style="padding:32px 22px 40px;text-align:center"><div style="font-size:46px">🛍</div><h2 class="sh" style="margin:12px 0 8px">Корзина сохранена</h2><div class="note">Чтобы отправить заказ, закройте это окно и откройте витрину кнопкой <b>«🛍 Открыть витрину»</b> под полем ввода в чате — корзина и данные останутся.</div></div>'; mainBtn('Закрыть'); sheetKind = 'info'; }
 function send(payload, preview) {
   haptic('ok');
-  if (inTg) { if (payload.items) { st.cart = {}; save(); } tg.sendData(JSON.stringify(payload)); }
+  if (inTg && !canSend()) return wrongLaunch();
+  if (inTg) { sentScreen(!!payload.items); if (payload.items) { st.cart = {}; save(); } setTimeout(() => tg.sendData(JSON.stringify(payload)), 350); }
   else $('#sheet').innerHTML = `<div class="grab"></div><h2 class="sh">${preview}</h2><div class="fs"><div class="note">Это превью в браузере. В Telegram заявка сразу уйдёт в бот, а администратор получит карточку с кнопками.</div><pre style="white-space:pre-wrap;font-size:12px;color:var(--mute);margin-top:12px">${esc(JSON.stringify(payload, null, 1))}</pre></div>`;
 }
 function submit() {
@@ -328,7 +332,7 @@ window.addEventListener('scroll', () => { let cur = null; for (const c of MENU.c
 header(); render();
 if (inTg) {
   tg.ready(); tg.expand(); try { tg.setHeaderColor('#0e0c0a'); tg.setBackgroundColor('#0e0c0a'); } catch (e) {}
-  tg.MainButton.onClick(() => { if (sheetKind === 'cart') submit(); else if (sheetKind === 'book') book(); else if (sheetKind === 'item' && !st.cart[sheetArg]) closeSheet(); else if (st.mode === 'book') openSheet('book'); else openSheet('cart'); });
+  tg.MainButton.onClick(() => { if (sheetKind === 'info') return tg.close(); if (sheetKind === 'cart') submit(); else if (sheetKind === 'book') book(); else if (sheetKind === 'item' && !st.cart[sheetArg]) closeSheet(); else if (st.mode === 'book') openSheet('book'); else openSheet('cart'); });
   tg.BackButton.onClick(closeSheet);
 }
 </script>
