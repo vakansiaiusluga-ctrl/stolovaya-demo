@@ -196,6 +196,7 @@ function reopen() {
       <div class="sum"><div><span>Блюда</span><span>${money(t.sum)}</span></div><div><span>Доставка</span><span>${st.mode === 'delivery' ? (t.fee ? money(t.fee) : 'бесплатно') : '—'}</span></div>
       ${st.mode === 'delivery' && t.fee && MENU.freeDeliveryFrom ? `<div><span>До бесплатной доставки</span><span>${money(MENU.freeDeliveryFrom - t.sum)}</span></div>` : ''}
       <div class="t"><span>Итого</span><span>${money(t.total)}</span></div></div>
+      <div class="note" style="font-size:11.5px;opacity:.75;padding:0 18px 8px">Оформляя заказ, вы соглашаетесь на обработку имени, телефона и адреса — только для выполнения и доставки заказа.</div>
       <div class="err" id="err"></div>
       ${inTg ? '' : `<div style="padding:0 16px"><button class="add" id="orderBtn" style="height:52px;width:100%;background:var(--accent);color:#fff">Оформить заказ · ${money(t.total)}</button></div>`}`;
     if (inTg) tg.MainButton.setParams({ text: `Оформить · ${money(t.total)}`, is_visible: true });
